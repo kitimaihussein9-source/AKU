@@ -1,0 +1,14 @@
+# Uploaded equipment images (keep folder placeholder)
+equipment/uploads/*
+!equipment/uploads/index.html
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# Environment / secrets
+.env
+.env.*

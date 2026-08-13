@@ -1,0 +1,8 @@
+DirectoryIndex index.php
+Options -Indexes
+
+# Allow direct access to assets and uploads
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /equipment/
+</IfModule>
