@@ -17,7 +17,7 @@ function requireRole($roles) {
     if (!is_array($roles)) {
         $roles = [$roles];
     }
-    if (!in_array($_SESSION['role'], $roles)) {
+    if (!in_array($_SESSION['role'], $roles, true)) {
         header('Location: ' . BASE_URL . '/index.php?error=access_denied');
         exit;
     }
@@ -38,6 +38,7 @@ function loginUser($username, $password) {
     $user = $stmt->fetch();
 
     if ($user && password_verify($password, $user['password'])) {
+        session_regenerate_id(true);
         $_SESSION['user_id'] = $user['id'];
         $_SESSION['username'] = $user['username'];
         $_SESSION['full_name'] = $user['full_name'];

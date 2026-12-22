@@ -9,13 +9,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $fullName = trim($_POST['full_name'] ?? '');
         $email = trim($_POST['email'] ?? '');
         $department = trim($_POST['department'] ?? '');
-        if ($fullName) {
-            $db->prepare('UPDATE users SET full_name = ?, email = ?, department = ? WHERE id = ?')
-               ->execute([$fullName, $email, $department, $_SESSION['user_id']]);
-            $_SESSION['full_name'] = $fullName;
-            $message = 'Profile updated successfully.';
-            $messageType = 'success';
-            $user = getCurrentUser();
+        if (!$fullName) {
+            $message = 'Full name is required.';
+            $messageType = 'danger';
+        } elseif ($email && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $message = 'Please enter a valid email address.';
+            $messageType = 'danger';
+        } else {
+            try {
+                $db->prepare('UPDATE users SET full_name = ?, email = ?, department = ? WHERE id = ?')
+                   ->execute([$fullName, $email ?: null, $department, $_SESSION['user_id']]);
+                $_SESSION['full_name'] = $fullName;
+                $message = 'Profile updated successfully.';
+                $messageType = 'success';
+                $user = getCurrentUser();
+            } catch (PDOException $e) {
+                $message = 'That email address is already in use.';
+                $messageType = 'danger';
+            }
         }
     }
     if (isset($_POST['change_password'])) {

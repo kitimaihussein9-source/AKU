@@ -17,12 +17,14 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 });
 
+var akuApiUrl = (window.AKU_BASE_URL || '/equipment') + '/api/handle_request.php';
+
 function submitComment(requestId) {
     var input = document.getElementById('comment-' + requestId);
     var comment = input.value.trim();
     if (!comment) return;
 
-    fetch('/equipment/api/handle_request.php', {
+    fetch(akuApiUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'comment', request_id: requestId, comment: comment })
@@ -39,7 +41,7 @@ function submitComment(requestId) {
 
 function approveRequest(requestId) {
     if (!confirm('Approve this equipment request?')) return;
-    fetch('/equipment/api/handle_request.php', {
+    fetch(akuApiUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'approve', request_id: requestId })
@@ -53,7 +55,7 @@ function approveRequest(requestId) {
 
 function rejectRequest(requestId) {
     if (!confirm('Reject this equipment request?')) return;
-    fetch('/equipment/api/handle_request.php', {
+    fetch(akuApiUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'reject', request_id: requestId })
@@ -69,7 +71,7 @@ function requestEquipment(equipmentId) {
     var comment = prompt('Enter reason for request (optional):');
     if (comment === null) return;
 
-    fetch('/equipment/api/handle_request.php', {
+    fetch(akuApiUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'request', equipment_id: equipmentId, comment: comment })
@@ -87,7 +89,7 @@ function requestEquipment(equipmentId) {
 
 function returnEquipment(requestId) {
     if (!confirm('Return this equipment?')) return;
-    fetch('/equipment/api/handle_request.php', {
+    fetch(akuApiUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'return', request_id: requestId })
@@ -107,7 +109,7 @@ function markLost(equipmentId, requestId) {
     if (requestId) payload.request_id = requestId;
     else payload.equipment_id = equipmentId;
 
-    fetch('/equipment/api/handle_request.php', {
+    fetch(akuApiUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
@@ -126,7 +128,7 @@ function markLost(equipmentId, requestId) {
 function recoverLost(equipmentId) {
     if (!confirm('Mark this equipment as recovered and available again?')) return;
 
-    fetch('/equipment/api/handle_request.php', {
+    fetch(akuApiUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'recover_lost', equipment_id: equipmentId })

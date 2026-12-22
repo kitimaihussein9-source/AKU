@@ -43,8 +43,9 @@ Then open: **http://localhost/equipment/**
 ### 2. Create the database
 
 1. Start **Apache** and **MySQL** in XAMPP Control Panel
-2. Open phpMyAdmin: http://localhost/phpmyadmin
-3. Import the SQL file: `equipment/database/schema.sql`
+2. Open the installer: **http://localhost/equipment/setup.php**. It creates or updates the single `aku_equipment` database and preserves existing records.
+
+Alternatively, open **http://localhost/phpmyadmin**, choose **Import**, and import `equipment/database/schema.sql`. It is the one complete schema for this application, including lost-item tracking and upgrades for older installations. It can be imported again safely.
 
 Or run from command line:
 ```bash
@@ -74,6 +75,8 @@ Open in browser: **http://localhost/equipment/**
 | student1  | password   | Student        |
 | lecturer1 | password   | Lecturer       |
 | it_coord  | password   | IT Coordinator |
+
+The schema contains the tables used by every page: users, equipment, equipment requests, maintenance, software licenses, audit log, and notifications. Lost-item details and compatibility upgrades for older installations are included in `database/schema.sql`; there is no separate migration file to import. The application connects only to `aku_equipment`; other databases in MySQL are not used by this project. In the current XAMPP installation, the matching preview database was merged into `aku_equipment`; its original `schema` database has been left untouched as a backup.
 
 ### Registration
 

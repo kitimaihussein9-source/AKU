@@ -9,19 +9,22 @@ $messages = [];
 $success = false;
 
 try {
-    $pdo = new PDO('mysql:host=' . DB_HOST, DB_USER, DB_PASS, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+    $pdo = new PDO('mysql:host=' . DB_HOST . ';charset=utf8mb4', DB_USER, DB_PASS, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
 
     $sql = file_get_contents(__DIR__ . '/database/schema.sql');
+    // Strip SQL comments before splitting: the old setup skipped CREATE DATABASE
+    // whenever a comment appeared at the start of that statement.
+    $sql = preg_replace('/^\s*--[^\r\n]*(?:\r?\n|$)/m', '', $sql);
     $statements = array_filter(array_map('trim', explode(';', $sql)));
 
     foreach ($statements as $statement) {
-        if (!empty($statement) && stripos($statement, '--') !== 0) {
+        if ($statement !== '') {
             $pdo->exec($statement);
         }
     }
 
-    $messages[] = 'Database created successfully!';
-    $messages[] = 'Tables and sample data imported.';
+    $messages[] = 'Database schema is ready and existing data has been preserved.';
+    $messages[] = 'All tables, lost-item tracking, and request constraints are up to date.';
     $success = true;
 } catch (PDOException $e) {
     $messages[] = 'Error: ' . $e->getMessage();

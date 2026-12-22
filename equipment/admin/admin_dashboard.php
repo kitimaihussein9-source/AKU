@@ -21,18 +21,39 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_equipment'])) {
         try {
             $imagePath = null;
             if (!empty($_FILES['image']['name'])) {
-                $ext = pathinfo($_FILES['image']['name'], PATHINFO_EXTENSION);
-                $filename = 'eq_' . time() . '.' . $ext;
-                if (move_uploaded_file($_FILES['image']['tmp_name'], UPLOAD_DIR . $filename)) {
-                    $imagePath = $filename;
+                $upload = $_FILES['image'];
+                $allowedTypes = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
+                $finfo = new finfo(FILEINFO_MIME_TYPE);
+                $mimeType = $finfo->file($upload['tmp_name']);
+
+                if ($upload['error'] !== UPLOAD_ERR_OK || $upload['size'] > 5 * 1024 * 1024 || !isset($allowedTypes[$mimeType])) {
+                    throw new RuntimeException('Please upload a JPG, PNG, or WebP image smaller than 5 MB.');
                 }
+
+                if (!is_dir(UPLOAD_DIR)) {
+                    mkdir(UPLOAD_DIR, 0755, true);
+                }
+                $filename = 'eq_' . bin2hex(random_bytes(8)) . '.' . $allowedTypes[$mimeType];
+                if (!move_uploaded_file($upload['tmp_name'], UPLOAD_DIR . $filename)) {
+                    throw new RuntimeException('The equipment image could not be uploaded.');
+                }
+                $imagePath = $filename;
             }
             $stmt = $db->prepare('INSERT INTO equipment (name, serial_number, type, make_model, department, location, value, image) VALUES (?, ?, ?, ?, ?, ?, ?, ?)');
             $stmt->execute([$name, $serial, $type, $make_model, $department, $location, $value, $imagePath]);
             logAudit($_SESSION['user_id'], 'Equipment added', "Added $name ($serial)");
             $message = 'Equipment added successfully!';
             $messageType = 'success';
+        } catch (RuntimeException $e) {
+            if (!empty($imagePath) && is_file(UPLOAD_DIR . $imagePath)) {
+                unlink(UPLOAD_DIR . $imagePath);
+            }
+            $message = 'Error: ' . $e->getMessage();
+            $messageType = 'danger';
         } catch (PDOException $e) {
+            if (!empty($imagePath) && is_file(UPLOAD_DIR . $imagePath)) {
+                unlink(UPLOAD_DIR . $imagePath);
+            }
             $message = 'Error: Serial number may already exist.';
             $messageType = 'danger';
         }

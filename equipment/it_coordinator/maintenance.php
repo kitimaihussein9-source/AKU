@@ -1,6 +1,6 @@
 <?php
 require_once __DIR__ . '/../includes/auth.php';
-requireRole('admin');
+requireRole(['admin', 'it_coordinator']);
 
 $db = getDB();
 $pageTitle = 'Maintenance';
